@@ -13,6 +13,7 @@ A machine learning classification and credit risk evaluation project comparing 7
 | **Live Web App (Streamlit Community Cloud)** | [https://loan-approval-credit-risk-ml.streamlit.app/](https://loan-approval-credit-risk-ml.streamlit.app/) |
 | **Project Page (GitHub Pages)** | [https://cyborg0001.github.io/loan-approval-credit-risk-ml/](https://cyborg0001.github.io/loan-approval-credit-risk-ml/) |
 | **Training Notebook (Google Colab)** | [Open `train_pipeline.ipynb` in Colab](https://colab.research.google.com/github/Cyborg0001/loan-approval-credit-risk-ml/blob/main/train_pipeline.ipynb) |
+| **Lab Report (PDF)** | [Read `LAB_REPORT.pdf`](LAB_REPORT.pdf) |
 
 ---
 
@@ -71,8 +72,9 @@ loan-approval-credit-risk-ml/
 ├── requirements.txt           # Pinned Python dependencies (scikit-learn==1.7.2)
 ├── train_pipeline.ipynb       # Training, evaluation, and artifact export notebook
 ├── README.md                  # Project documentation
+├── LAB_REPORT.pdf             # CSE 404 LaTeX lab report (29 pages)
 ├── artifacts/                 # Saved .joblib pipelines, metrics CSV, test split, EDA summary, charts
-├── docs/                      # GitHub Pages static site (index.html + charts)
+├── docs/                      # GitHub Pages static site (index.html, charts, and PDF report)
 └── tests/
     └── smoke_test.py          # Model loading, inference, and path verification tests
 ```

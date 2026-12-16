@@ -48,6 +48,14 @@ def load_test_data() -> dict:
     return joblib.load(ARTIFACTS_DIR / "test_data.joblib")
 
 
+@st.cache_data
+def load_lab_report_pdf():
+    report_path = Path(__file__).resolve().parent / "LAB_REPORT.pdf"
+    if report_path.exists():
+        return report_path.read_bytes()
+    return None
+
+
 @st.cache_resource
 def load_all_pipelines(model_files: dict) -> dict:
     pipelines = {}
@@ -84,6 +92,19 @@ with st.sidebar:
         f"{metadata['train_size']} / {metadata['test_size']} (80/20)",
     )
     st.metric("Top Model (ROC-AUC)", best_roc_model)
+    st.divider()
+    report_pdf_bytes = load_lab_report_pdf()
+    if report_pdf_bytes is not None:
+        st.download_button(
+            label="Download Lab Report (PDF)",
+            data=report_pdf_bytes,
+            file_name="CSE404_Loan_Approval_Lab_Report.pdf",
+            mime="application/pdf",
+        )
+    st.markdown(
+        "[GitHub Repository](https://github.com/Cyborg0001/loan-approval-credit-risk-ml) · "
+        "[Project Page](https://cyborg0001.github.io/loan-approval-credit-risk-ml/)"
+    )
     st.divider()
     st.caption(
         f"Runtime `scikit-learn`: `{sklearn.__version__}`  \n"
