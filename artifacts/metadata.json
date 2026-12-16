@@ -1,0 +1,31 @@
+{
+  "versions": {
+    "python": "3.12.14",
+    "scikit_learn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.8",
+    "seaborn": "0.13.2",
+    "joblib": "1.6.0"
+  },
+  "model_files": {
+    "Logistic Regression": "logistic_regression_pipeline.joblib",
+    "Decision Tree": "decision_tree_pipeline.joblib",
+    "Support Vector Machine (SVC)": "svm_pipeline.joblib",
+    "Random Forest": "random_forest_pipeline.joblib",
+    "AdaBoost": "adaboost_pipeline.joblib",
+    "Gradient Boosting": "gradient_boosting_pipeline.joblib",
+    "Stacking Classifier": "stacking_pipeline.joblib"
+  },
+  "dataset_shape": [
+    120,
+    6
+  ],
+  "train_size": 96,
+  "test_size": 24,
+  "best_by_roc_auc": "AdaBoost",
+  "best_by_accuracy": "AdaBoost",
+  "best_by_precision": "AdaBoost",
+  "best_by_f1": "AdaBoost"
+}

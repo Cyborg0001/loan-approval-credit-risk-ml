@@ -1,0 +1,9 @@
+# Python dependencies for the Loan Approval & Credit Risk Streamlit app
+streamlit>=1.42.0,<2.0
+scikit-learn==1.7.2
+pandas==2.3.3
+numpy==2.3.5
+scipy==1.16.3
+matplotlib==3.10.8
+seaborn==0.13.2
+joblib==1.6.0

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Loan Approval and Credit Risk Analysis System | CSE 404 ML Lab</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #1d4ed8;
+      --highlight-bg: #ecfdf5;
+      --highlight-ink: #065f46;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 60%, #0f766e 100%);
+      color: #ffffff;
+      padding: 4.2rem 1.5rem 3.6rem;
+      text-align: center;
+    }
+
+    .hero-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .course-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0 auto 1.9rem;
+      color: #e2e8f0;
+      font-size: 1.07rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      padding: 0.85rem 1.55rem;
+      border-radius: 0.6rem;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-weight: 600;
+      padding: 0.82rem 1.3rem;
+      border-radius: 0.6rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.22);
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.4rem 1.4rem 3.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-top: -3.2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      padding: 1.2rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 0.25rem;
+    }
+
+    .stat-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 1.8rem;
+      margin-bottom: 1.85rem;
+      box-shadow: var(--shadow);
+    }
+
+    section h2 {
+      font-size: 1.38rem;
+      font-weight: 750;
+      color: var(--ink);
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    section p.lead {
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .arch-step {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid var(--primary);
+      border-radius: 0.65rem;
+      padding: 1rem;
+    }
+
+    .arch-step .step-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+      letter-spacing: 0.04em;
+    }
+
+    .arch-step h3 {
+      font-size: 1rem;
+      margin: 0.25rem 0 0.35rem;
+    }
+
+    .arch-step p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.8rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 0.72rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    td.num, th.num {
+      text-align: center;
+    }
+
+    tr.top-row {
+      background: var(--highlight-bg);
+    }
+
+    .best {
+      font-weight: 800;
+      color: var(--highlight-ink);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    figure {
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      padding: 0.85rem;
+      background: #ffffff;
+    }
+
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 0.4rem;
+    }
+
+    figcaption {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .wide-figure {
+      margin-top: 1.25rem;
+    }
+
+    .viva-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 0.9rem;
+    }
+
+    .viva-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 0.55rem;
+      padding: 1rem 1.1rem;
+    }
+
+    .viva-card h3 {
+      font-size: 0.98rem;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+
+    .viva-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="course-pill">CSE 404 Machine Learning Lab · Green University of Bangladesh</div>
+      <h1>Automated Loan Approval and Credit Risk Analysis System</h1>
+      <p>
+        A supervised binary classification and credit risk decision platform comparing seven scikit-learn pipelines
+        (classical linear, tree, and margin-based learners alongside Bagging, Boosting, and Stacking ensembles), deployed live on
+        Streamlit Community Cloud.
+      </p>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://loan-approval-credit-risk-ml.streamlit.app/" target="_blank" rel="noopener">
+          Launch Live Interactive Demo
+        </a>
+        <a class="btn-secondary" href="https://github.com/Cyborg0001/loan-approval-credit-risk-ml" target="_blank" rel="noopener">
+          GitHub Repository
+        </a>
+        <a class="btn-secondary" href="https://colab.research.google.com/github/Cyborg0001/loan-approval-credit-risk-ml/blob/main/train_pipeline.ipynb" target="_blank" rel="noopener">
+          Open in Google Colab
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Dataset Size</div>
+        <div class="stat-value">120 Rows</div>
+        <div class="stat-sub">5 input features · 0 missing values</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Stratified Split</div>
+        <div class="stat-value">96 / 24</div>
+        <div class="stat-sub">80% train / 20% held-out test</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Top Accuracy &amp; Precision</div>
+        <div class="stat-value">1.0000</div>
+        <div class="stat-sub">AdaBoost Classifier (n = 24 test)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trained Models</div>
+        <div class="stat-value">7 Pipelines</div>
+        <div class="stat-sub">Classical + Bagging, Boosting &amp; Stacking</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Pipeline Overview</h2>
+      <p class="lead">
+        All seven models share an identical stratified train-test split and an encapsulated preprocessing transformer inside
+        <code>scikit-learn</code> 1.7.2 pipelines so test-set leakage is prevented and serialized <code>.joblib</code> artifacts
+        serve predictions consistently in production.
+      </p>
+      <div class="arch-flow">
+        <div class="arch-step">
+          <div class="step-tag">Stage 1 · Input Data</div>
+          <h3>Loan Dataset</h3>
+          <p>120 applicant records across <code>age</code>, <code>income</code>, <code>credit_score</code>, <code>employment_type</code>, and <code>existing_loan</code>.</p>
+        </div>
+        <div class="arch-step">
+          <div class="step-tag">Stage 2 · Preprocessing</div>
+          <h3>ColumnTransformer</h3>
+          <p><code>StandardScaler</code> on numeric features + <code>OneHotEncoder(handle_unknown="ignore")</code> on categoricals.</p>
+        </div>
+        <div class="arch-step">
+          <div class="step-tag">Stage 3 · Training</div>
+          <h3>7 ML Pipelines</h3>
+          <p>Logistic Regression, Decision Tree, SVC, Random Forest, AdaBoost, Gradient Boosting, and Stacking.</p>
+        </div>
+        <div class="arch-step">
+          <div class="step-tag">Stage 4 · Persistence</div>
+          <h3>Serialized Artifacts</h3>
+          <p>Exported <code>.joblib</code> pipelines, <code>model_comparison_metrics.csv</code>, <code>test_data.joblib</code>, and <code>eda_summary.joblib</code>.</p>
+        </div>
+        <div class="arch-step">
+          <div class="step-tag">Stage 5 · Delivery</div>
+          <h3>4-Tab Streamlit App</h3>
+          <p>Live Risk Predictor with threshold tuning, EDA explorer, Model Comparison, and Explainability charts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Dataset Schema &amp; Summary Statistics</h2>
+      <p class="lead">
+        Target class distribution is balanced at <strong>65 Approved (54.2%)</strong> and <strong>55 Not Approved (45.8%)</strong>
+        applicants with zero missing entries across all six columns.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Role</th>
+              <th>Type</th>
+              <th>Observed Range / Categories</th>
+              <th>Preprocessing</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>age</code></td>
+              <td>Input Feature</td>
+              <td>Numerical (<code>int64</code>)</td>
+              <td>18 – 60 years (mean 38.37, std 12.52)</td>
+              <td><code>StandardScaler</code></td>
+            </tr>
+            <tr>
+              <td><code>income</code></td>
+              <td>Input Feature</td>
+              <td>Numerical (<code>int64</code>)</td>
+              <td>20,206 – 118,806 (mean 73,952.47, std 29,307.43)</td>
+              <td><code>StandardScaler</code></td>
+            </tr>
+            <tr>
+              <td><code>credit_score</code></td>
+              <td>Input Feature</td>
+              <td>Numerical (<code>int64</code>)</td>
+              <td>301 – 850 (mean 565.25, std 161.33)</td>
+              <td><code>StandardScaler</code></td>
+            </tr>
+            <tr>
+              <td><code>employment_type</code></td>
+              <td>Input Feature</td>
+              <td>Categorical (<code>object</code>)</td>
+              <td>Business (22), Government (23), Private (48), Student (15), Unemployed (12)</td>
+              <td><code>OneHotEncoder(handle_unknown="ignore")</code></td>
+            </tr>
+            <tr>
+              <td><code>existing_loan</code></td>
+              <td>Input Feature</td>
+              <td>Categorical (<code>object</code>)</td>
+              <td>No (80), Yes (40)</td>
+              <td><code>OneHotEncoder(handle_unknown="ignore")</code></td>
+            </tr>
+            <tr>
+              <td><code>loan_approved</code></td>
+              <td>Binary Target</td>
+              <td>Integer (<code>0 / 1</code>)</td>
+              <td>0 = Not Approved (55), 1 = Approved (65)</td>
+              <td>Stratified 80/20 split target</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Model Performance Benchmark (Held-Out Test Set, n = 24)</h2>
+      <p class="lead">
+        Exact evaluation scores exported from <code>artifacts/model_comparison_metrics.csv</code> on the stratified 24-applicant
+        test split (11 Not Approved, 13 Approved).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Family / Lab Alignment</th>
+              <th class="num">Accuracy</th>
+              <th class="num">Precision</th>
+              <th class="num">Recall</th>
+              <th class="num">F1-Score</th>
+              <th class="num">ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="top-row">
+              <td><strong>AdaBoost</strong></td>
+              <td>Boosting Ensemble (Lab X)</td>
+              <td class="num best">1.0000</td>
+              <td class="num best">1.0000</td>
+              <td class="num best">1.0000</td>
+              <td class="num best">1.0000</td>
+              <td class="num best">1.0000</td>
+            </tr>
+            <tr>
+              <td><strong>Random Forest</strong></td>
+              <td>Bagging Ensemble (Lab X)</td>
+              <td class="num">0.9583</td>
+              <td class="num">0.9286</td>
+              <td class="num best">1.0000</td>
+              <td class="num">0.9630</td>
+              <td class="num best">1.0000</td>
+            </tr>
+            <tr>
+              <td><strong>Stacking Classifier</strong></td>
+              <td>Meta-Ensemble (KNN + DT + SVM → LR, Lab X)</td>
+              <td class="num">0.9167</td>
+              <td class="num">0.8667</td>
+              <td class="num best">1.0000</td>
+              <td class="num">0.9286</td>
+              <td class="num">0.9441</td>
+            </tr>
+            <tr>
+              <td><strong>Logistic Regression</strong></td>
+              <td>Linear Classifier (Lab IV)</td>
+              <td class="num">0.9167</td>
+              <td class="num">0.8667</td>
+              <td class="num best">1.0000</td>
+              <td class="num">0.9286</td>
+              <td class="num">0.9371</td>
+            </tr>
+            <tr>
+              <td><strong>Support Vector Machine (SVC)</strong></td>
+              <td>Margin-Based (<code>probability=True</code>, Lab VI)</td>
+              <td class="num">0.9167</td>
+              <td class="num">0.8667</td>
+              <td class="num best">1.0000</td>
+              <td class="num">0.9286</td>
+              <td class="num">0.9371</td>
+            </tr>
+            <tr>
+              <td><strong>Gradient Boosting</strong></td>
+              <td>Boosting Ensemble (Lab X)</td>
+              <td class="num">0.8750</td>
+              <td class="num">0.8571</td>
+              <td class="num">0.9231</td>
+              <td class="num">0.8889</td>
+              <td class="num">0.9790</td>
+            </tr>
+            <tr>
+              <td><strong>Decision Tree</strong></td>
+              <td>Tree-Based (<code>max_depth=4</code>, Lab VI)</td>
+              <td class="num">0.8750</td>
+              <td class="num">0.8571</td>
+              <td class="num">0.9231</td>
+              <td class="num">0.8889</td>
+              <td class="num">0.8706</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Evaluation Charts</h2>
+      <p class="lead">
+        Figures generated directly by executing <code>train_pipeline.ipynb</code> on the course dataset.
+      </p>
+      <div class="gallery-grid">
+        <figure>
+          <img src="model_comparison.png" alt="Grouped bar chart comparing all 7 classifiers across 5 metrics" />
+          <figcaption>Model Comparison: Accuracy, Precision, Recall, F1-Score, and ROC-AUC across all 7 pipelines.</figcaption>
+        </figure>
+        <figure>
+          <img src="roc_curves.png" alt="Combined ROC curves for all 7 models" />
+          <figcaption>Combined ROC Curves: AdaBoost and Random Forest reach AUC = 1.0000, followed by Gradient Boosting (0.9790).</figcaption>
+        </figure>
+        <figure>
+          <img src="feature_importance.png" alt="Random Forest and Gradient Boosting feature importance bar charts" />
+          <figcaption>Feature Importance: Both Random Forest and Gradient Boosting rank credit_score and income as the top two drivers.</figcaption>
+        </figure>
+        <figure>
+          <img src="class_distribution.png" alt="Loan approval target class distribution bar chart" />
+          <figcaption>Class Balance: 65 Approved (54.2%) vs 55 Not Approved (45.8%) applicants.</figcaption>
+        </figure>
+      </div>
+      <figure class="wide-figure">
+        <img src="confusion_matrices.png" alt="Confusion matrices grid for all 7 classifiers" />
+        <figcaption>Confusion Matrices (Test Set, n = 24): AdaBoost achieves 0 False Positives and 0 False Negatives; Random Forest incurs only 1 False Positive.</figcaption>
+      </figure>
+      <figure class="wide-figure">
+        <img src="decision_tree.png" alt="Decision Tree plot_tree diagram with max_depth=4" />
+        <figcaption>Interpretable Decision Tree (max_depth = 4): Splits start on credit_score, existing_loan_No, and income.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Key Credit Risk Insights</h2>
+      <div class="viva-grid">
+        <div class="viva-card">
+          <h3>Why Precision &amp; ROC-AUC Matter</h3>
+          <p>
+            In credit risk, a False Positive approves a high-risk applicant who is likely to default, creating direct financial
+            loss. Raising the Streamlit decision threshold above <code>0.50</code> enforces stricter precision while ROC-AUC
+            measures threshold-independent ranking quality.
+          </p>
+        </div>
+        <div class="viva-card">
+          <h3>Why StandardScaler Inside a Pipeline</h3>
+          <p>
+            Applicant <code>income</code> ranges up to 118,806 while <code>age</code> spans 18–60. Scaling inside a
+            <code>Pipeline</code> prevents magnitude domination for Logistic Regression, SVC, and KNN while avoiding test-set
+            data leakage.
+          </p>
+        </div>
+        <div class="viva-card">
+          <h3>Ensemble Gains Over Single Trees</h3>
+          <p>
+            A single <code>max_depth=4</code> Decision Tree reached 0.8750 Accuracy and 0.8706 ROC-AUC, whereas ensemble methods
+            (AdaBoost at 1.0000 Accuracy/AUC and Random Forest at 0.9583 Accuracy / 1.0000 AUC) sharply reduced variance and errors.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    CSE 404 Machine Learning Lab · Department of Computer Science and Engineering, Green University of Bangladesh ·
+    <a href="https://github.com/Cyborg0001/loan-approval-credit-risk-ml" target="_blank" rel="noopener">View Source on GitHub</a>
+  </footer>
+</body>
+</html>
