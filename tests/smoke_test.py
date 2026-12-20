@@ -11,6 +11,7 @@ import pandas as pd
 import sklearn
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
 ARTIFACTS_DIR = ROOT_DIR / "artifacts"
 REQUIREMENTS_PATH = ROOT_DIR / "requirements.txt"
 APP_PATH = ROOT_DIR / "app.py"
@@ -71,6 +72,20 @@ def main() -> int:
     eda_summary = joblib.load(ARTIFACTS_DIR / "eda_summary.joblib")
     assert eda_summary["shape"] == (120, 6), f"Unexpected dataset shape: {eda_summary['shape']}"
     print("[PASS] test_data.joblib (24x5) and eda_summary.joblib (120x6) verified")
+
+    # 4b. Verify dedicated data/ folder and parity with artifacts/loan_approval_dataset.csv
+    data_csv_path = DATA_DIR / "loan_approval_dataset.csv"
+    data_readme_path = DATA_DIR / "README.md"
+    artifacts_csv_path = ARTIFACTS_DIR / "loan_approval_dataset.csv"
+    assert data_csv_path.exists(), f"Missing {data_csv_path}"
+    assert data_readme_path.exists(), f"Missing {data_readme_path}"
+    data_df = pd.read_csv(data_csv_path)
+    assert data_df.shape == (120, 6), f"Unexpected data CSV shape: {data_df.shape}"
+    assert int(data_df.isnull().sum().sum()) == 0, "Missing values found in data/loan_approval_dataset.csv"
+    assert data_csv_path.read_bytes() == artifacts_csv_path.read_bytes(), (
+        "data/loan_approval_dataset.csv differs from artifacts/loan_approval_dataset.csv"
+    )
+    print("[PASS] data/ folder verified: loan_approval_dataset.csv (120x6, 0 NaNs, matches artifacts/) + README.md")
 
     # 5. Load all 7 pipelines and test inference on Low-Risk and High-Risk applicants
     low_risk = pd.DataFrame(
