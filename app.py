@@ -13,6 +13,7 @@ import streamlit as st
 from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve
 from sklearn.tree import plot_tree
 
+DATA_DIR = Path(__file__).resolve().parent / "data"
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
 
 st.set_page_config(
@@ -35,6 +36,9 @@ def load_metrics() -> pd.DataFrame:
 
 @st.cache_data
 def load_dataset() -> pd.DataFrame:
+    data_csv = DATA_DIR / "loan_approval_dataset.csv"
+    if data_csv.exists():
+        return pd.read_csv(data_csv)
     return pd.read_csv(ARTIFACTS_DIR / "loan_approval_dataset.csv")
 
 
@@ -103,6 +107,7 @@ with st.sidebar:
         )
     st.markdown(
         "[GitHub Repository](https://github.com/Cyborg0001/loan-approval-credit-risk-ml) · "
+        "[Dataset](https://github.com/Cyborg0001/loan-approval-credit-risk-ml/tree/main/data) · "
         "[Project Page](https://cyborg0001.github.io/loan-approval-credit-risk-ml/)"
     )
     st.divider()
